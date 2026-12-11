@@ -200,9 +200,7 @@ export default function Dashboard() {
         const fillRate =
           item.required > 0 ? Math.round((item.hired / item.required) * 100) : 0;
         const companyName =
-          item.companyNames.length > 1
-            ? `${item.companyNames.length} companies`
-            : item.companyNames[0] || '—';
+          item.companyNames.length > 0 ? item.companyNames.join(', ') : '—';
 
         return {
           ...item,

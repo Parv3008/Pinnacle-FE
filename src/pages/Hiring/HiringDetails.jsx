@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Briefcase, Building2, CalendarDays, Pencil, Phone, UserRound } from 'lucide-react';
+import { ArrowLeft, Briefcase, Building2, CalendarDays, Pencil, Phone, Trash2, UserRound } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Button from '../../components/common/Button.jsx';
 import Loader from '../../components/common/Loader.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
+import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
 import {
   AlertBanner,
   DetailCard,
@@ -22,10 +23,11 @@ export default function HiringDetails() {
   const { hiringId } = useParams();
   const navigate = useNavigate();
   const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [error, setError] = useState('');
 
   const { data: hiring, isLoading, isError, error: queryError } = useHiring(hiringId);
-  const { update } = useHiringMutations();
+  const { update, remove } = useHiringMutations();
 
   if (isLoading) return <Loader label="Loading hiring record..." />;
   if (isError || !hiring) {
@@ -58,6 +60,14 @@ export default function HiringDetails() {
             <Button variant="secondary" onClick={() => setEditOpen(true)}>
               <Pencil size={16} />
               Edit
+            </Button>
+            <Button
+              variant="secondary"
+              className="text-red-600 hover:bg-red-50"
+              onClick={() => setDeleteOpen(true)}
+            >
+              <Trash2 size={16} />
+              Delete
             </Button>
           </>
         }
@@ -150,6 +160,26 @@ export default function HiringDetails() {
             setEditOpen(false);
           } catch (err) {
             setError(getErrorMessage(err));
+          }
+        }}
+      />
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        title="Delete hiring record"
+        message={`Delete hiring for ${hiring.candidateId?.fullName || 'this candidate'}? This cannot be undone.`}
+        confirmLabel="Delete"
+        danger
+        loading={remove.isPending}
+        onConfirm={async () => {
+          setError('');
+          try {
+            await remove.mutateAsync(hiringId);
+            navigate('/hirings');
+          } catch (err) {
+            setError(getErrorMessage(err));
+            setDeleteOpen(false);
           }
         }}
       />
