@@ -5,21 +5,23 @@ const TOKEN_KEY = 'rms_admin_token';
 export const tokenStorage = {
   get: () => {
     try {
-      return sessionStorage.getItem(TOKEN_KEY) || '';
+      return localStorage.getItem(TOKEN_KEY) || '';
     } catch {
       return '';
     }
   },
   set: (token) => {
     try {
-      if (token) sessionStorage.setItem(TOKEN_KEY, token);
-      else sessionStorage.removeItem(TOKEN_KEY);
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      else localStorage.removeItem(TOKEN_KEY);
     } catch {
       // ignore storage errors
     }
   },
   clear: () => {
     try {
+      localStorage.removeItem(TOKEN_KEY);
+      // clear any leftover session token from older builds
       sessionStorage.removeItem(TOKEN_KEY);
     } catch {
       // ignore storage errors
@@ -28,8 +30,8 @@ export const tokenStorage = {
 };
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'https://pinnacle-be.onrender.com/api',
-  withCredentials: true,
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
+  withCredentials: false,
   headers: {
     'Content-Type': 'application/json',
   },
